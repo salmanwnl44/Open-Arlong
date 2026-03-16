@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "layer:core": {
+      "id": "layer:core",
+      "type": "Layer",
+      "name": "Core Logic Layer",
+      "description": "Fundamental business logic and state management that powers Open-Arlong.",
+      "modules": ["module:core-crypto", "module:core-auth", "module:core-state"]
+    },
+    "layer:gateway": {
+      "id": "layer:gateway",
+      "type": "Layer",
+      "name": "Gateway Protocol Layer",
+      "description": "Ingress routing, validation, and hypergateway orchestrations.",
+      "modules": ["module:gateway-auth", "module:gateway-router"]
+    },
+    "module:core-crypto": {
+      "id": "module:core-crypto",
+      "type": "Module",
+      "name": "CoreCrypto",
+      "description": "Cryptographic primitives and hashing utilities.",
+      "layer": "layer:core",
+      "dependencies": [],
+      "exports": ["func:hashPassword", "func:verifyHash"],
+      "tags": ["security", "crypto", "hash"]
+    },
+    "module:core-auth": {
+      "id": "module:core-auth",
+      "type": "Module",
+      "name": "CoreAuth",
+      "description": "Manages core authentication state and token life cycle.",
+      "layer": "layer:core",
+      "dependencies": ["module:core-crypto"],
+      "exports": ["class:AuthManager"],
+      "tags": ["auth", "security", "jwt"]
+    },
+    "module:gateway-auth": {
+      "id": "module:gateway-auth",
+      "type": "Module",
+      "name": "GatewayAuth",
+      "description": "Validates credentials and RBAC roles before routing requests to Core.",
+      "layer": "layer:gateway",
+      "dependencies": ["module:core-crypto", "module:core-auth"],
+      "exports": ["func:validateToken", "class:AuthMiddleware"],
+      "markdownContent": "### Responsibilities\nThis module intercepts pure HTTP upgrades and extracts JWTs via internal hooks. It acts as the gatekeeper for all core actions.",
+      "tags": ["gateway", "auth", "middleware", "validation"]
+    },
+    "module:gateway-router": {
+      "id": "module:gateway-router",
+      "type": "Module",
+      "name": "GatewayRouter",
+      "description": "Routes incoming requests to appropriate core modules.",
+      "layer": "layer:gateway",
+      "dependencies": ["module:gateway-auth"],
+      "exports": ["func:handleRequest"],
+      "tags": ["gateway", "routing"]
+    },
+    "func:validateToken": {
+      "id": "func:validateToken",
+      "type": "Function",
+      "name": "validateToken(req, secret)",
+      "description": "Synchronously validates a JWT payload against the core secret.",
+      "sourcePath": "src/gateway/auth.ts",
+      "params": [
+        {"name": "req", "type": "Request", "desc": "Incoming request stream"},
+        {"name": "secret", "type": "string", "desc": "HMAC secret used for signature verification"}
+      ],
+      "returns": "boolean",
+      "callers": ["module:gateway-router"]
+    },
+    "func:hashPassword": {
+      "id": "func:hashPassword",
+      "type": "Function",
+      "name": "hashPassword(plain, salt)",
+      "description": "Generates a secure hash for the provided plaintext.",
+      "sourcePath": "src/core/crypto.ts",
+      "async": true,
+      "params": [
+        {"name": "plain", "type": "string", "desc": "The raw password string"},
+        {"name": "salt", "type": "string", "desc": "Salt string or number of rounds"}
+      ],
+      "returns": "Promise<string>",
+      "callers": ["module:gateway-auth", "class:AuthManager"]
+    },
+    "class:AuthManager": {
+      "id": "class:AuthManager",
+      "type": "Class",
+      "name": "AuthManager",
+      "description": "Singleton manager for handling authentication sessions.",
+      "sourcePath": "src/core/auth.ts",
+      "extends": "BaseSessionManager",
+      "methods": ["func:login", "func:logout"],
+      "properties": [
+        {"name": "activeSessions", "type": "Map<string, Session>", "desc": "Currently active user sessions."}
+      ],
+      "callers": ["module:gateway-auth"]
+    },
+    "flow:request-lifecycle": {
+      "id": "flow:request-lifecycle",
+      "type": "Flow",
+      "name": "End-to-End Request Lifecycle",
+      "description": "How an external request enters the gateway and mutates core state.",
+      "sequence": [
+        {"step": 1, "entityId": "module:gateway-router", "action": "Matches path to target handler"},
+        {"step": 2, "entityId": "module:gateway-auth", "action": "Validates payload and checks RBAC"},
+        {"step": 3, "entityId": "module:core-state", "action": "Dispatches worker task to update system state"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Build output
+docs-ui/dist/
+dist/
+/docs_generated/
+
+# Dependencies
+node_modules/
+
+# Misc
+.env
+.DS_Store

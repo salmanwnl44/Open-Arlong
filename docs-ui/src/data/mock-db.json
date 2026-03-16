@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "layer:gateway": {
+      "id": "layer:gateway",
+      "type": "Layer",
+      "name": "Gateway Layer",
+      "description": "Ingress routing, validation, and hypergateway orchestrations.",
+      "modules": ["module:gateway-auth", "module:gateway-router"]
+    },
+    "module:gateway-auth": {
+      "id": "module:gateway-auth",
+      "type": "Module",
+      "name": "GatewayAuth",
+      "description": "Validates credentials and RBAC roles before routing requests to Core.",
+      "layer": "layer:gateway",
+      "dependencies": ["module:core-crypto"],
+      "exports": ["func:validateToken", "class:AuthMiddleware"],
+      "markdownContent": "### Responsibilities\nThis module intercepts pure HTTP upgrades and extracts JWTs via internal hooks."
+    },
+    "func:validateToken": {
+      "id": "func:validateToken",
+      "type": "Function",
+      "name": "validateToken(req, secret)",
+      "description": "Synchronously validates a JWT payload against the core secret.",
+      "sourcePath": "src/gateway/auth.ts",
+      "params": [
+        {"name": "req", "type": "Request", "desc": "Incoming request stream"},
+        {"name": "secret", "type": "string", "desc": "HMAC secret"}
+      ],
+      "returns": "boolean"
+    },
+    "flow:request-lifecycle": {
+      "id": "flow:request-lifecycle",
+      "type": "Flow",
+      "name": "End-to-End Request Lifecycle",
+      "description": "How an external request enters the gateway and mutates core state.",
+      "sequence": [
+        {"step": 1, "entityId": "module:gateway-router", "action": "Matches path"},
+        {"step": 2, "entityId": "module:gateway-auth", "action": "Validates payload"},
+        {"step": 3, "entityId": "module:core-orchestrator", "action": "Dispatches worker task"}
+      ]
+    }
+  }
+}

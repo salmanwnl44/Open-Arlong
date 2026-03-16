@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@theme {
+  --color-background: #040404;
+  --color-surface: rgba(255, 255, 255, 0.03);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-primary: #ffffff;
+  --color-muted: #888888;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @apply bg-background text-primary selection:bg-white/20 selection:text-white;
+  }
+
+  /* Keyboard Navigation Accessible Focus Setup */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  
+  :focus-visible {
+    @apply outline-none ring-2 ring-white/40 ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer utilities {
+  .mask-image-reveal {
+    mask-image: linear-gradient(to top, transparent 0%, black 100%);
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, black 100%);
+  }
+
+  /* Reusable Callout Component Styles */
+  .callout-arch {
+    @apply border-l-2 border-white/30 bg-surface px-4 py-3 rounded-r-md text-sm text-gray-300 font-light flex items-start gap-3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .headline-anim, .subtitle-anim, .fade-in-anim, .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Custom smooth scroll if Lenis is absent, but Lenis is preferred */
+html.lenis {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}

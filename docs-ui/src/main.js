@@ -9,6 +9,8 @@ import { initD3Graph } from './components/D3Graph.js';
 import { store } from './data/store.js';
 import { router } from './router/index.js';
 import { Sidebar } from './views/Sidebar.js';
+import { CommandPalette } from './components/CommandPalette.js';
+import { createIcons, Search, Compass } from 'lucide';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -119,6 +121,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 3. Initialize Global App State Router
     router.init();
+
+    // 4. Initialize Command Palette
+    const palette = new CommandPalette();
+    palette.init();
+
+    // Initialize Lucide Icons for DOM mutations
+    createIcons({ icons: { Search, Compass } });
 
     // Initialize D3 Interactive Graph extracting structure directly from store
     const graphData = store.getGraphData();

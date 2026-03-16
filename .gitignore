@@ -2,6 +2,7 @@
 docs-ui/dist/
 dist/
 /docs_generated/
+/docs/
 
 # Dependencies
 node_modules/
